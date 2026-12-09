@@ -2,23 +2,53 @@ import 'package:flutter/material.dart';
 
 import '../../service/quiz_service.dart';
 import '../theme/theme.dart';
-import 'welcome/welcome_screen.dart';
 
-class QuizApp extends StatelessWidget {
+import 'welcome/welcome_screen.dart';
+import 'questions/question_screen.dart';
+import 'result/result_screen.dart';
+
+class QuizApp extends StatefulWidget {
   final QuizService quizService;
 
   const QuizApp({super.key, required this.quizService});
 
+  @override
+  State<QuizApp> createState() => _QuizAppState();
+}
+
+enum QuizScreen { welcome, question, result }
+
+class _QuizAppState extends State<QuizApp> {
+  QuizScreen screen = QuizScreen.welcome;
+  int currentQuestionIndex = 0;
+
   void onStartPressed() {
-    // todo: Navigate to the question screen
+    setState(() {
+      currentQuestionIndex = 0;
+      screen = widget.quizService.quiz.questions.isEmpty ? QuizScreen.result : QuizScreen.question;
+    });
   }
 
-    void onAnswerSelected(String answer) {
-    // todo: Navigate to the next question
+  void onAnswerSelected(String answer) {
+    final service = widget.quizService;
+    final question = service.quiz.questions[currentQuestionIndex];
+    service.setPlayerAnswer(question.id, answer);
+
+    setState(() {
+      if (currentQuestionIndex + 1 < service.quiz.questions.length) {
+        currentQuestionIndex++;
+      } else {
+        screen = QuizScreen.result;
+      }
+    });
   }
 
-    void onReStartPressed() {
-    // todo: Navigate to the welcome screen
+  void onReStartPressed() {
+    widget.quizService.resetAnswers();
+    setState(() {
+      currentQuestionIndex = 0;
+      screen = QuizScreen.welcome;
+    });
   }
 
   @override
@@ -27,11 +57,22 @@ class QuizApp extends StatelessWidget {
       home: Scaffold(
         backgroundColor: AppTheme.primaryColor,
         body: Center(
-          // Temporary welcome screen !! To be updated
-          child: WelcomeScreen(
-            title: quizService.quiz.title,
-            onStartPresssed: onStartPressed,
-          ),
+          child: switch (screen) {
+            QuizScreen.welcome => WelcomeScreen(
+              title: widget.quizService.quiz.title,
+              onStartPresssed: onStartPressed,
+            ),
+            QuizScreen.question => QuestionScreen(
+              question: widget.quizService.quiz.questions[currentQuestionIndex],
+              onAnswerSelected: onAnswerSelected,
+            ),
+            QuizScreen.result => ResultScreen(
+              score: widget.quizService.score,
+              totalQuestions: widget.quizService.quiz.questions.length,
+              playerAnswers: widget.quizService.playerAnswers,
+              onReStartPressed: onReStartPressed,
+            ),
+          },
         ),
       ),
     );

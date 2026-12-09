@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import '../../widgets/app_button.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, required this.title, required this.onStartPresssed});
+  const WelcomeScreen({
+    super.key, 
+    required this.title, 
+    required this.onStartPresssed
+  });
 
   final String title;
   final VoidCallback onStartPresssed;
@@ -12,6 +16,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        SizedBox(height: 180),
         Image.asset('assets/quiz-logo.png', width: 300),
         Padding(
           padding: const EdgeInsets.all(15.0),
